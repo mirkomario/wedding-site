@@ -1,0 +1,29 @@
+# Il sito sul proprio computer, su http://localhost:3080. Per il VPS si usa compose.yaml.
+name: matrimonio-locale
+
+services:
+  api:
+    build: ./backend
+    environment:
+      APP_NAME: Matrimonio
+      APP_ENV: production
+      APP_DEBUG: "false"
+      # Chiave solo per le prove in locale: online se ne genera una propria.
+      APP_KEY: base64:cHJvdmUtaW4tbG9jYWxlLW5vbi11c2FyZS1vbmxpbmU=
+      APP_URL: http://localhost:3080
+      APP_LOCALE: it
+    volumes:
+      - dati:/app/storage
+
+  web:
+    build: ./frontend
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:3080:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  dati:

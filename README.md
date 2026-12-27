@@ -49,7 +49,18 @@ git pull && docker compose up -d --build
 
 Il file contiene nomi e allergie degli invitati: non va in Git (è già escluso) e va cancellato quando non serve più.
 
-## Lavorarci in locale
+## Provarlo sul proprio computer
+
+Basta Docker. Su Windows, doppio clic su `avvia-locale.bat`. Altrove:
+
+```sh
+docker compose -f compose.locale.yaml up -d --build
+docker compose -f compose.locale.yaml exec api ./matrimonio-api sposi:accesso
+```
+
+Il sito è su http://localhost:3080. I dati restano separati da quelli online.
+
+## Lavorare sul codice
 
 Servono Rust 1.99 o successivo e Node 22 o successivo.
 
