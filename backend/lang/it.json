@@ -1,0 +1,22 @@
+{
+    "(and :count more errors)": {
+        "one": "(e un altro errore)",
+        "many": "(e altri :count errori)",
+        "other": "(e altri :count errori)"
+    },
+    "The :attribute field format is invalid.": "Il formato non è valido.",
+    "The :attribute field has a duplicate value.": "Questo valore è ripetuto.",
+    "The :attribute field is invalid.": "Il valore non è valido.",
+    "The :attribute field is required.": "Compila questo campo.",
+    "The :attribute field must be a valid date.": "Scrivi una data valida.",
+    "The :attribute field must be a valid email address.": "Scrivi un indirizzo email valido.",
+    "The :attribute field must be at least :min.": "Il valore minimo è :min.",
+    "The :attribute field must have at least :min items.": "Servono almeno :min voci.",
+    "The :attribute field must not be greater than :max characters.": "Usa al massimo :max caratteri.",
+    "The :attribute field must not be greater than :max.": "Il valore massimo è :max.",
+    "The :attribute field must not have more than :max items.": "Puoi inserire al massimo :max voci.",
+    "The selected :attribute is invalid.": "La scelta non è valida.",
+    "These credentials do not match our records.": "Email o password non corrette.",
+    "Too many attempts. Please try again in :seconds seconds.": "Troppi tentativi. Riprova tra :seconds secondi.",
+    "Too many login attempts. Please try again in :seconds seconds.": "Troppi tentativi. Riprova tra :seconds secondi."
+}

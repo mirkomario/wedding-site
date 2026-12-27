@@ -1,0 +1,655 @@
+:root {
+  --giallo: #ffe08a;
+  --zafferano: #ffc629;
+  --paprika: #f98a1f;
+  --bruciato: #c2470f;
+  --rosa: #fbd3dc;
+  --fucsia: #c9186f;
+  --viola: #7a1457;
+  --melanzana: #4a0e38;
+  --melanzana-tenue: #7b5170;
+  --salvia: #8fa583;
+  --salvia-chiara: #e6ecdc;
+  --salvia-scura: #47603e;
+  --panna: #fffdf8;
+  --bianco: #fff;
+  --titoli: "Rozha One", "Rockwell", serif;
+  --testo: "Anek Latin Variable", "Segoe UI", system-ui, sans-serif;
+  --margine: clamp(1.25rem, 5vw, 5rem);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--panna);
+  color: var(--melanzana);
+  font: 400 1.125rem/1.5 var(--testo);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--titoli);
+  font-weight: 400;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 3px solid var(--fucsia);
+  outline-offset: 3px;
+}
+
+.pulsante {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0.5rem 1.35rem;
+  border: 2px solid var(--fucsia);
+  border-radius: 99px;
+  background: var(--fucsia);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.pulsante:hover:not(:disabled) {
+  border-color: var(--viola);
+  background: var(--viola);
+}
+
+.pulsante-chiaro {
+  background: transparent;
+  color: var(--viola);
+}
+
+.pulsante-chiaro:hover:not(:disabled) {
+  color: #fff;
+}
+
+.pulsante-grande {
+  width: 100%;
+  min-height: 3.6rem;
+  font-size: 1.25rem;
+}
+
+.errore {
+  padding: 0.75rem 1rem;
+  border-left: 5px solid var(--bruciato);
+  background: #ffeadb;
+  color: #7d2b05;
+  font-weight: 500;
+}
+
+/* Home */
+
+.apertura {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  min-height: min(100svh, 58rem);
+  overflow: hidden;
+  background: var(--giallo);
+}
+
+.apertura-testo {
+  z-index: 1;
+  align-self: center;
+  padding: 3rem 0 6rem var(--margine);
+}
+
+.apertura h1 {
+  font-size: clamp(4rem, 10.2vw, 10rem);
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+}
+
+.apertura .e {
+  color: var(--fucsia);
+}
+
+.apertura .nome {
+  white-space: nowrap;
+}
+
+.apertura-data {
+  max-width: 20em;
+  margin-top: 1.75rem;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.apertura-invito {
+  max-width: 27rem;
+  margin-top: 2.5rem;
+}
+
+.codice {
+  margin-top: 0.9rem;
+}
+
+.codice label {
+  font-weight: 600;
+}
+
+.codice > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+
+.codice input {
+  flex: 1 1 11rem;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.3rem 1rem;
+  border: 2px solid var(--melanzana);
+  border-radius: 99px;
+  background: var(--panna);
+  letter-spacing: 0.08em;
+}
+
+.ciotole {
+  position: relative;
+}
+
+.ciotole svg {
+  position: absolute;
+}
+
+.ciotole svg:nth-child(1) {
+  top: -9%;
+  right: 22%;
+  width: 44%;
+}
+.ciotole svg:nth-child(2) {
+  top: 22%;
+  right: -16%;
+  width: 72%;
+}
+.ciotole svg:nth-child(3) {
+  top: 33%;
+  left: 6%;
+  width: 36%;
+}
+.ciotole svg:nth-child(4) {
+  top: 64%;
+  left: 17%;
+  width: 50%;
+}
+.ciotole svg:nth-child(5) {
+  top: 76%;
+  right: -4%;
+  width: 40%;
+}
+.ciotole svg:nth-child(6) {
+  top: -5%;
+  right: -12%;
+  width: 32%;
+}
+
+/* Programma */
+
+.programma h2,
+.risposta h2 {
+  padding: 4.5rem var(--margine) 5.5rem;
+  font-size: clamp(2.6rem, 6vw, 4.75rem);
+}
+
+.programma h2 {
+  max-width: 82rem;
+  margin: 0 auto;
+}
+
+.strato {
+  position: relative;
+}
+
+.strato-scuro {
+  color: #fff8e8;
+}
+
+.strato-bordo {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 50%;
+  width: 2600px;
+  height: 80px;
+  transform: translateX(-50%);
+}
+
+.strati {
+  overflow: hidden;
+  padding-top: 80px;
+  margin-top: -80px;
+}
+
+.strato-dentro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 82rem;
+  min-height: 15rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--margine) 6rem;
+}
+
+.strato:nth-child(even) .strato-dentro {
+  padding-left: clamp(1.25rem, 18vw, 18rem);
+}
+
+.strato-testo {
+  max-width: 30rem;
+}
+
+.strato-ora {
+  margin-bottom: 0.2rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.strato h3 {
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+}
+
+.strato h3 + p {
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.strato-ciotola {
+  flex: none;
+  width: clamp(6.5rem, 17vw, 13rem);
+}
+
+/* Luogo */
+
+.luogo {
+  padding: 5rem var(--margine);
+  text-align: center;
+}
+
+.luogo h2 {
+  font-size: clamp(2.6rem, 7vw, 5.5rem);
+}
+
+.luogo p {
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+}
+
+.luogo .pulsante {
+  margin-top: 1.5rem;
+}
+
+.luogo .luogo-contatto {
+  margin-top: 2rem;
+  font-size: 1.125rem;
+}
+
+/* Invito */
+
+.saluto {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 24rem;
+  overflow: hidden;
+  padding: 9rem var(--margine) 3rem;
+  background: var(--giallo);
+}
+
+.saluto-ciotola {
+  position: absolute;
+  top: -7rem;
+  right: -4rem;
+  width: clamp(17rem, 34vw, 30rem);
+}
+
+.saluto > div {
+  position: relative;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.saluto h1 {
+  max-width: 11em;
+  font-size: clamp(2.9rem, 9vw, 5.5rem);
+  line-height: 0.95;
+}
+
+.saluto p {
+  max-width: 30rem;
+  margin-top: 1.1rem;
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.risposta {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 1rem;
+}
+
+.risposta h2 {
+  padding: 0;
+}
+
+.risposta-termine {
+  margin-top: 0.5rem;
+  font-size: 1.2rem;
+}
+
+.risposta form {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2rem;
+}
+
+.persona {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 1.75rem;
+  border: 0;
+  border-bottom: 2px solid var(--giallo);
+}
+
+.persona legend {
+  padding: 0;
+  font-size: 1.6rem;
+  font-weight: 650;
+}
+
+.scelta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.scelta input,
+.allergeni input {
+  position: absolute;
+  opacity: 0;
+}
+
+.scelta label,
+.allergeni label {
+  position: relative;
+  cursor: pointer;
+}
+
+.scelta span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 4rem;
+  padding: 0.5rem;
+  border: 2px solid var(--melanzana);
+  border-radius: 1.1rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.scelta label:first-child input:checked + span {
+  border-color: var(--zafferano);
+  background: var(--zafferano);
+}
+
+.scelta label:last-child input:checked + span {
+  border-color: var(--rosa);
+  background: var(--rosa);
+}
+
+.scelta input:focus-visible + span,
+.allergeni input:focus-visible + span {
+  outline: 3px solid var(--fucsia);
+  outline-offset: 3px;
+}
+
+.allergie {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+}
+
+.allergeni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.allergeni span {
+  display: block;
+  padding: 0.55rem 1rem;
+  border-radius: 99px;
+  background: var(--salvia-chiara);
+  line-height: 1.4;
+}
+
+.allergeni input:checked + span {
+  background: var(--salvia-scura);
+  color: #fff;
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.campo textarea,
+.campo input,
+.campo select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  border: 1.5px solid var(--melanzana-tenue);
+  border-radius: 0.6rem;
+  background: var(--bianco);
+  font-weight: 400;
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+::placeholder {
+  color: #8d6d84;
+  opacity: 1;
+}
+
+.nota {
+  color: var(--melanzana-tenue);
+  font-size: 1rem;
+}
+
+.riepilogo {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 1.1rem;
+  margin-top: 2rem;
+  padding: 2rem clamp(1.25rem, 5vw, 2.5rem);
+  border-radius: 1.75rem;
+  background: var(--rosa);
+  outline: none;
+}
+
+.riepilogo h3 {
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.riepilogo li + li {
+  margin-top: 0.4rem;
+}
+
+.grani {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  pointer-events: none;
+}
+
+.grani i {
+  position: absolute;
+  border-radius: 99px;
+  opacity: 0;
+  animation: lancio 1.3s cubic-bezier(0.15, 0.7, 0.35, 1);
+}
+
+@keyframes lancio {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 90px)) rotate(var(--giro));
+  }
+}
+
+.avviso {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  max-width: 34rem;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.avviso h1 {
+  font-size: clamp(2.5rem, 9vw, 4rem);
+}
+
+.avviso-ciotola {
+  width: 9rem;
+}
+
+@media (max-width: 47.9rem) {
+  .apertura {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .apertura-testo {
+    padding: 3rem 1.25rem 0;
+  }
+
+  .apertura h1 {
+    font-size: clamp(4rem, 23vw, 8rem);
+  }
+
+  .ciotole {
+    height: 92vw;
+    margin-top: 1.5rem;
+  }
+
+  .ciotole svg:nth-child(1) {
+    top: 3%;
+    left: -15%;
+    right: auto;
+  }
+  .ciotole svg:nth-child(2) {
+    top: 10%;
+    width: 68%;
+  }
+  .ciotole svg:nth-child(3) {
+    top: 46%;
+    left: 2%;
+    width: 40%;
+  }
+  .ciotole svg:nth-child(4) {
+    top: 72%;
+    left: 28%;
+    width: 44%;
+  }
+  .ciotole svg:nth-child(5) {
+    top: 76%;
+    right: -14%;
+    width: 42%;
+  }
+  .ciotole svg:nth-child(6) {
+    top: 84%;
+    left: -16%;
+    right: auto;
+    width: 40%;
+  }
+
+  .programma h2 {
+    padding-block: 3.5rem 5rem;
+  }
+
+  .strato:nth-child(even) .strato-dentro {
+    padding-left: 1.25rem;
+  }
+
+  .strato-dentro {
+    min-height: 12rem;
+    padding-bottom: 5.5rem;
+  }
+
+  .saluto {
+    min-height: 21rem;
+    padding: 11rem 1.25rem 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grani {
+    display: none;
+  }
+}

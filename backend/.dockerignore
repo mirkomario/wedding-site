@@ -1,0 +1,4 @@
+/target
+.env
+storage/app/*.sqlite*
+tests
