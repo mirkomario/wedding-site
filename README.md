@@ -86,6 +86,9 @@ Il sito è su http://localhost:3000. I test del backend si lanciano con `cargo t
 
 ## Da sapere
 
+- Il programma di partenza viene dalla scheda della villa. Quello modificato dal pannello non viene mai sovrascritto.
+- Le animazioni (GSAP e WebGL) si spengono da sole per chi ha chiesto meno movimento al proprio dispositivo, e senza WebGL resta la versione ferma.
+- "Aggiungi un elenco" accetta anche un file `.json` con età e allergie. Quei file contengono dati personali: non metterli in questo repo.
 - Laravel Rust è in beta: `Cargo.lock` blocca le versioni provate. Prima di aggiornarlo, leggi le note di rilascio e rilancia i test.
 - Nomi degli sposi e data sono in `frontend/lib/wedding.ts` e `frontend/app/page.tsx`. Tutto il resto si cambia dal pannello.
 - Chi risponde "non riesco a venire" libera il suo posto a tavola.

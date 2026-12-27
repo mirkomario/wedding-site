@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Bowl } from "@/components/bowl";
 import { Program } from "@/components/program";
+import { SpiceTitle } from "@/components/spice-title";
 import { Venue } from "@/components/venue";
 import { load } from "@/lib/server";
 import type { InvitationPage } from "@/lib/types";
@@ -25,16 +25,13 @@ export default async function InvitationRoute({ params }: { params: Promise<{ co
   return (
     <main>
       <header className="saluto">
-        <Bowl spice={forCake ? "ibisco" : "zafferano"} seed={5} className="saluto-ciotola" />
-        <div>
-          <h1>Ciao {invitation.label}!</h1>
-          <p>
+        <SpiceTitle>Ciao {invitation.label}!</SpiceTitle>
+        <p>
             {forCake
               ? `Tiziana e Mirko ${several ? "vi" : "ti"} aspettano al taglio della torta e per ballare insieme, `
               : `Tiziana e Mirko si sposano e ${several ? "vi vogliono" : "ti vogliono"} con loro, `}
             {WEDDING_DATE} a {site.venue_name}.
-          </p>
-        </div>
+        </p>
       </header>
 
       <section className="risposta" aria-labelledby="risposta">

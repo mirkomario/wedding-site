@@ -25,7 +25,7 @@ impl AgeGroup {
 }
 
 /// The 14 allergens caterers must declare under Regulation (EU) 1169/2011, Annex II.
-pub const ALLERGENS: [(&str, &str); 14] = [
+const ALLERGENS: [(&str, &str); 14] = [
     ("glutine", "Glutine"),
     ("crostacei", "Crostacei"),
     ("uova", "Uova"),
@@ -40,6 +40,24 @@ pub const ALLERGENS: [(&str, &str); 14] = [
     ("solfiti", "Solfiti"),
     ("lupini", "Lupini"),
     ("molluschi", "Molluschi"),
+];
+
+/// The keys alone, in the shape validation rules accept.
+pub const ALLERGEN_KEYS: [&str; 14] = [
+    "glutine",
+    "crostacei",
+    "uova",
+    "pesce",
+    "arachidi",
+    "soia",
+    "latte",
+    "frutta_a_guscio",
+    "sedano",
+    "senape",
+    "sesamo",
+    "solfiti",
+    "lupini",
+    "molluschi",
 ];
 
 pub fn allergen_label(key: &str) -> &str {

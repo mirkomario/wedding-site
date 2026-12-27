@@ -22,6 +22,7 @@ pub fn routes(route: &mut Router) {
             route.get("/invitations", invitations::index);
             route.post("/invitations", invitations::store);
             route.post("/invitations/import", invitations::import);
+            route.post("/invitations/merge", invitations::merge);
             route.put("/invitations/{invitation}", invitations::update);
             route.delete("/invitations/{invitation}", invitations::destroy);
 

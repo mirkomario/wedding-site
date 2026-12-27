@@ -153,7 +153,7 @@ function GuestFields({
               maxLength={500}
               value={guest.allergy_notes ?? ""}
               onChange={(event) => onChange({ allergy_notes: event.target.value || null })}
-              placeholder="Altre allergie, dieta vegetariana, gravidanza"
+              placeholder="Altre allergie, dieta vegetariana, niente carne"
             />
           </label>
           <p className="nota">Lo leggono solo Tiziana e Mirko, che lo comunicano a chi cucina.</p>

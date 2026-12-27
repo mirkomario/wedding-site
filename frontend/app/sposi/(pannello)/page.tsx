@@ -6,6 +6,7 @@ import { useData } from "@/lib/use-data";
 import { ALLERGENS, people } from "@/lib/wedding";
 import { ImportDialog } from "./import-dialog";
 import { InvitationDialog } from "./invitation-dialog";
+import { MergeDialog } from "./merge-dialog";
 
 const FILTERS = {
   tutti: "Tutti gli inviti",
@@ -42,7 +43,8 @@ function matches(invitation: Invitation, filter: Filter): boolean {
 
 export default function InvitationsPage() {
   const { data: invitations, error, reload } = useData<Invitation[]>("/admin/invitations");
-  const [open, setOpen] = useState<Invitation | "nuovo" | "elenco" | null>(null);
+  const [open, setOpen] = useState<Invitation | "nuovo" | "elenco" | "unisci" | null>(null);
+  const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("tutti");
 
@@ -52,9 +54,11 @@ export default function InvitationsPage() {
     return (invitations ?? []).filter(
       (invitation) =>
         matches(invitation, filter) &&
-        [invitation.label, ...invitation.guests.map((guest) => guest.name)].some((name) =>
-          name.toLowerCase().includes(text),
-        ),
+        [
+          invitation.label,
+          invitation.private_note ?? "",
+          ...invitation.guests.map((guest) => guest.name),
+        ].some((name) => name.toLowerCase().includes(text)),
     );
   }, [invitations, search, filter]);
 
@@ -64,6 +68,7 @@ export default function InvitationsPage() {
   const close = () => setOpen(null);
   const saved = async () => {
     close();
+    setSelected([]);
     await reload();
   };
 
@@ -78,7 +83,7 @@ export default function InvitationsPage() {
             </a>
           )}
           <button className="pulsante pulsante-chiaro" onClick={() => setOpen("elenco")}>
-            Incolla un elenco
+            Aggiungi un elenco
           </button>
           <button className="pulsante" onClick={() => setOpen("nuovo")}>
             Nuovo invito
@@ -93,7 +98,7 @@ export default function InvitationsPage() {
             in Excel o in una nota, incollateli tutti insieme.
           </p>
           <button className="pulsante" onClick={() => setOpen("elenco")}>
-            Incolla un elenco
+            Aggiungi un elenco
           </button>
         </div>
       ) : (
@@ -102,8 +107,8 @@ export default function InvitationsPage() {
           <div className="filtri">
             <input
               type="search"
-              aria-label="Cerca un nome"
-              placeholder="Cerca un nome"
+              aria-label="Cerca un nome o una nota"
+              placeholder="Cerca un nome o una nota"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -122,11 +127,22 @@ export default function InvitationsPage() {
           <ul className="elenco">
             {shown.map((invitation) => (
               <li key={invitation.id}>
-                <div className="elenco-nome">
+                <label className="elenco-nome">
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(invitation.id)}
+                    onChange={(event) =>
+                      setSelected((current) =>
+                        event.target.checked
+                          ? [...current, invitation.id]
+                          : current.filter((id) => id !== invitation.id),
+                      )
+                    }
+                  />
                   <strong>{invitation.label}</strong>
                   {invitation.kind === "cake" && <span>Solo torta</span>}
                   {invitation.private_note && <span>{invitation.private_note}</span>}
-                </div>
+                </label>
                 <ul className="persone">
                   {invitation.guests.map((guest) => (
                     <GuestLine key={guest.id} guest={guest} />
@@ -149,8 +165,33 @@ export default function InvitationsPage() {
         </>
       )}
 
-      {open === "elenco" && <ImportDialog onClose={close} onSaved={saved} />}
-      {open && open !== "elenco" && (
+      {selected.length > 0 && (
+        <div className="barra-scelta" role="status">
+          <span>
+            {selected.length === 1
+              ? "1 invito scelto. Spunta anche quelli da unire."
+              : `${selected.length} inviti scelti`}
+          </span>
+          {selected.length > 1 && (
+            <button className="testuale" onClick={() => setOpen("unisci")}>
+              Unisci in un invito
+            </button>
+          )}
+          <button className="testuale" onClick={() => setSelected([])}>
+            Annulla la scelta
+          </button>
+        </div>
+      )}
+
+      {open === "elenco" && <ImportDialog existing={invitations} onClose={close} onSaved={saved} />}
+      {open === "unisci" && (
+        <MergeDialog
+          invitations={selected.flatMap((id) => invitations.find((one) => one.id === id) ?? [])}
+          onClose={close}
+          onSaved={saved}
+        />
+      )}
+      {open && open !== "elenco" && open !== "unisci" && (
         <InvitationDialog invitation={open === "nuovo" ? null : open} onClose={close} onSaved={saved} />
       )}
     </>

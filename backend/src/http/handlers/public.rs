@@ -6,7 +6,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde::Serialize;
 
-use crate::models::{AgeGroup, Guest, Invitation, InvitationKind, ProgramItem, SiteSetting, program};
+use crate::models::{ALLERGEN_KEYS, AgeGroup, Guest, Invitation, InvitationKind, ProgramItem, SiteSetting, program};
 
 #[derive(Serialize)]
 pub struct SiteView {
@@ -48,14 +48,7 @@ pub struct GuestAnswer {
     id: i64,
     attending: bool,
     #[serde(default)]
-    #[validate(
-        max_items(14),
-        distinct,
-        each(one_of([
-            "glutine", "crostacei", "uova", "pesce", "arachidi", "soia", "latte",
-            "frutta_a_guscio", "sedano", "senape", "sesamo", "solfiti", "lupini", "molluschi",
-        ]))
-    )]
+    #[validate(max_items(14), distinct, each(one_of(ALLERGEN_KEYS)))]
     allergens: Vec<String>,
     #[validate(max_length(500))]
     allergy_notes: Option<String>,

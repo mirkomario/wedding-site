@@ -4,9 +4,10 @@ use laravel::db;
 use laravel::http::{NoContent, StatusCode};
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use laravel::validation::invalid;
 
 use crate::http::handlers::public::record_answer;
-use crate::models::{AgeGroup, Guest, Invitation, InvitationKind};
+use crate::models::{ALLERGEN_KEYS, AgeGroup, Guest, Invitation, InvitationKind};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -47,8 +48,32 @@ pub struct ImportedInvitation {
     #[validate(required, max_length(120))]
     label: String,
     kind: InvitationKind,
-    #[validate(required, max_items(30), each(required, max_length(120)))]
-    guests: Vec<String>,
+    #[validate(max_length(1000))]
+    private_note: Option<String>,
+    #[validate(required, max_items(30))]
+    guests: Vec<ImportedGuest>,
+}
+
+#[laravel::input]
+pub struct ImportedGuest {
+    #[validate(required, max_length(120))]
+    name: String,
+    age_group: AgeGroup,
+    #[serde(default)]
+    #[validate(max_items(14), each(one_of(ALLERGEN_KEYS)))]
+    allergens: Vec<String>,
+    #[validate(max_length(500))]
+    allergy_notes: Option<String>,
+}
+
+/// The first invitation keeps its code. The others disappear once their guests have moved.
+#[laravel::input]
+#[validate(authenticated)]
+pub struct MergeInvitations {
+    #[validate(min_items(2), max_items(30), distinct)]
+    ids: Vec<i64>,
+    #[validate(required, max_length(120))]
+    label: String,
 }
 
 pub async fn index() -> laravel::Result<Json<Vec<Invitation>>> {
@@ -114,15 +139,17 @@ pub async fn import(Valid(form): Valid<ImportInvitations>) -> laravel::Result<(S
                 code: Invitation::new_code(),
                 label: &imported.label,
                 kind: imported.kind,
+                private_note: imported.private_note.clone(),
             })
             .await?;
 
-            for name in &imported.guests {
+            for guest in &imported.guests {
                 create!(Guest {
                     invitation_id: invitation.id,
-                    name: name,
-                    age_group: AgeGroup::Adult,
-                    allergens: Vec::<String>::new(),
+                    name: &guest.name,
+                    age_group: guest.age_group,
+                    allergens: guest.allergens.clone(),
+                    allergy_notes: guest.allergy_notes.clone(),
                 })
                 .await?;
             }
@@ -133,6 +160,69 @@ pub async fn import(Valid(form): Valid<ImportInvitations>) -> laravel::Result<(S
     .await?;
 
     Ok((StatusCode::CREATED, Json(form.invitations.len())))
+}
+
+pub async fn merge(Valid(form): Valid<MergeInvitations>) -> laravel::Result<Json<Invitation>> {
+    let mut invitations = Vec::new();
+
+    for id in &form.ids {
+        invitations.push(Invitation::find_or_fail(*id).await?);
+    }
+
+    let mut kept = invitations.remove(0);
+
+    if invitations.iter().any(|other| other.kind != kept.kind) {
+        invalid!(ids => "Gli inviti per tutta la giornata e quelli solo per la torta non si possono unire.");
+    }
+
+    let mut notes: Vec<String> = Vec::new();
+
+    for invitation in std::iter::once(&kept).chain(&invitations) {
+        for note in invitation.private_note.iter().flat_map(|note| note.split(", ")) {
+            if !notes.iter().any(|known| known == note) {
+                notes.push(note.to_owned());
+            }
+        }
+    }
+
+    let notes = (!notes.is_empty()).then(|| notes.join(", "));
+    let others: Vec<i64> = invitations.iter().map(|other| other.id).collect();
+
+    db::transaction(async |_| {
+        update!(Guest::query().filter(Guest::invitation_id.is_in(&others)) {
+            invitation_id: kept.id,
+        })
+        .await?;
+
+        Invitation::query()
+            .filter(Invitation::id.is_in(&others))
+            .delete()
+            .await?;
+
+        let someone_has_to_answer = Guest::query()
+            .filter(Guest::invitation_id.eq(kept.id))
+            .filter(Guest::attending.is_null())
+            .exists()
+            .await?;
+
+        update!(kept {
+            label: &form.label,
+            private_note: notes.clone()
+        })
+        .await?;
+
+        if someone_has_to_answer {
+            update!(kept {
+                responded_at: None::<laravel::time::Timestamp>
+            })
+            .await?;
+        }
+
+        Ok(())
+    })
+    .await?;
+
+    Ok(Json(with_guests(&kept).await?))
 }
 
 async fn save_guests(invitation: &mut Invitation, guests: &[SaveGuest]) -> laravel::Result<()> {

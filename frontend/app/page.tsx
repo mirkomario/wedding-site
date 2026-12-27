@@ -1,6 +1,6 @@
-import { Bowl } from "@/components/bowl";
 import { CodeForm } from "@/components/code-form";
 import { Program } from "@/components/program";
+import { SpiceTitle } from "@/components/spice-title";
 import { Venue } from "@/components/venue";
 import { load } from "@/lib/server";
 import type { Site } from "@/lib/types";
@@ -15,10 +15,13 @@ export default async function Home() {
   return (
     <main>
       <header className="apertura">
-        <div className="apertura-testo">
-          <h1>
-            Tiziana <span className="e">&amp;</span> <span className="nome">Mirko</span>
-          </h1>
+        <SpiceTitle>
+          <span>Tiziana</span>{" "}
+          <span>
+            <span className="e">&amp;</span> Mirko
+          </span>
+        </SpiceTitle>
+        <div className="apertura-sotto">
           <p className="apertura-data">
             Ci sposiamo {WEDDING_DATE} a {site.venue_name}.
           </p>
@@ -26,14 +29,6 @@ export default async function Home() {
             <p>Per confermare inquadra il QR code del tuo invito, oppure scrivi il codice che trovi sotto.</p>
             <CodeForm />
           </div>
-        </div>
-        <div className="ciotole" aria-hidden="true">
-          <Bowl spice="ibisco" seed={3} />
-          <Bowl spice="zafferano" seed={5} />
-          <Bowl spice="cardamomo" seed={2} />
-          <Bowl spice="pepe-rosa" seed={8} />
-          <Bowl spice="paprika" seed={4} />
-          <Bowl spice="anice" seed={6} />
         </div>
       </header>
       {site.program.length > 0 && (

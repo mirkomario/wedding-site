@@ -216,13 +216,21 @@ async fn a_list_of_names_becomes_invitations(app: Application) -> laravel::Resul
     app.post("/api/admin/invitations/import")
         .acting_as(&user)
         .json(json!({ "invitations": [
-            { "label": "Anna e Luca", "kind": "day", "guests": ["Anna Rossi", "Luca Bianchi"] },
-            { "label": "Marta", "kind": "cake", "guests": ["Marta Verdi"] },
+            { "label": "Anna e Luca", "kind": "day", "private_note": "Amici", "guests": [
+                { "name": "Anna Rossi", "age_group": "adult", "allergens": ["glutine"] },
+                { "name": "Luca Bianchi", "age_group": "child", "allergy_notes": "Vegetariano" },
+            ]},
+            { "label": "Marta", "kind": "cake", "guests": [{ "name": "Marta Verdi", "age_group": "adult" }] },
         ]}))
         .await
         .assert_created();
 
     assert_eq!(Guest::query().count().await?, 3);
+    let anna = Guest::query()
+        .filter(Guest::name.eq("Anna Rossi"))
+        .first_or_fail()
+        .await?;
+    assert_eq!(anna.allergens.to_vec(), ["glutine"]);
     let codes = Invitation::query().pluck(Invitation::code).await?;
     assert_ne!(codes[0], codes[1]);
 
@@ -251,6 +259,40 @@ async fn the_program_is_saved_in_order(app: Application) -> laravel::Result<()> 
 
     // Hidden from the public home, so it isn't sent there at all...
     app.get("/api/site").await.assert_json_count_at("program", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn merging_moves_everyone_under_the_first_code(app: Application) -> laravel::Result<()> {
+    let user = couple().await?;
+    let ivo = guest("Ivo", InvitationKind::Day, Some(true)).await?;
+    let lorella = guest("Lorella", InvitationKind::Day, None).await?;
+    let cake = guest("Torta", InvitationKind::Cake, None).await?;
+    let first = Invitation::find_or_fail(ivo.invitation_id).await?;
+
+    app.post("/api/admin/invitations/merge")
+        .acting_as(&user)
+        .json(json!({ "ids": [ivo.invitation_id, cake.invitation_id], "label": "X" }))
+        .await
+        .assert_unprocessable();
+
+    app.post("/api/admin/invitations/merge")
+        .acting_as(&user)
+        .json(json!({ "ids": [ivo.invitation_id, lorella.invitation_id], "label": "Ivo e Lorella" }))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "code": first.code, "label": "Ivo e Lorella", "responded_at": null }))
+        .assert_json_count_at("guests", 2);
+
+    assert_eq!(Invitation::query().count().await?, 2);
+
+    // Deleting an invitation takes its guests with it...
+    app.delete(format!("/api/admin/invitations/{}", first.id))
+        .acting_as(&user)
+        .await
+        .assert_no_content();
+    assert_eq!(Guest::query().count().await?, 1);
 
     Ok(())
 }
