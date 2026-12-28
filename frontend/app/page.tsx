@@ -22,10 +22,10 @@ export default async function Home() {
           </span>
         </SpiceTitle>
         <div className="apertura-sotto">
-          <p className="apertura-data">
+          <p className="apertura-data" data-libero>
             Ci sposiamo {WEDDING_DATE} a {site.venue_name}.
           </p>
-          <div className="apertura-invito">
+          <div className="apertura-invito" data-libero>
             <p>Per confermare inquadra il QR code del tuo invito, oppure scrivi il codice che trovi sotto.</p>
             <CodeForm />
           </div>
@@ -33,7 +33,9 @@ export default async function Home() {
       </header>
       {site.program.length > 0 && (
         <section aria-labelledby="programma" className="programma">
-          <h2 id="programma">La giornata</h2>
+          <h2 id="programma" data-libero>
+            La giornata
+          </h2>
           <Program items={site.program} />
         </section>
       )}

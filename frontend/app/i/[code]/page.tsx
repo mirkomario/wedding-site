@@ -26,7 +26,7 @@ export default async function InvitationRoute({ params }: { params: Promise<{ co
     <main>
       <header className="saluto">
         <SpiceTitle>Ciao {invitation.label}!</SpiceTitle>
-        <p>
+        <p data-libero>
             {forCake
               ? `Tiziana e Mirko ${several ? "vi" : "ti"} aspettano al taglio della torta e per ballare insieme, `
               : `Tiziana e Mirko si sposano e ${several ? "vi vogliono" : "ti vogliono"} con loro, `}

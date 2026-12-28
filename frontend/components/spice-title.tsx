@@ -6,6 +6,7 @@ import { seeded } from "@/lib/random";
 import { rgb } from "@/lib/spices";
 
 const TRAIL = 12;
+const ZONES = 3;
 const INTRO = 3.4;
 
 const VERTEX = `
@@ -15,7 +16,11 @@ attribute vec3 color;
 uniform vec2 size;
 uniform float time, ratio, fall, grain;
 uniform vec3 trail[${TRAIL}];
+uniform vec4 zones[${ZONES}];
+uniform vec4 channel;
+uniform float ground, feather;
 varying vec3 tint;
+varying float shown;
 varying float turn;
 
 float ease(float p) { return 1.0 - pow(1.0 - p, 3.2); }
@@ -38,10 +43,39 @@ void main() {
     at += (normalize(away + vec2(0.01)) + vec2(seed.x - 0.5, seed.y - 0.7)) * near * (26.0 + 74.0 * seed.w);
   }
 
-  // Scorrendo la pagina, i nomi colano verso gli strati del programma.
-  float drop = max(0.0, fall * 1.5 - seed.z * 0.5);
-  at.y += drop * drop * size.y * (0.7 + seed.w);
-  at.x += (seed.x - 0.5) * 90.0 * drop;
+  shown = 1.0;
+  float drop = clamp((fall - 0.05 - seed.z * 0.3) / 0.42, 0.0, 1.0);
+
+  if (ground > 0.0) {
+    // Scorrendo, i nomi si versano sul primo strato del programma.
+    // Si posano a mucchietti irregolari: più fitti al centro, radi ai bordi, senza una riga netta.
+    float pile = seed.w + fract(seed.x * 17.13);
+    float floorAt = ground - 30.0 + 44.0 * pile;
+    float y = mix(at.y, floorAt, drop * drop);
+    // Se tra i testi c'è spazio, la polvere ci passa in mezzo come in una clessidra, poi si riapre.
+    float stream = channel.x + (at.x / size.x - 0.5) * channel.y + (seed.x - 0.5) * 14.0;
+    float into = channel.y > 0.0 ? smoothstep(0.0, 1.0, clamp((y - at.y) / max(channel.z - at.y, 1.0), 0.0, 1.0)) : 0.0;
+    float out_ = clamp((y - channel.w) / max(floorAt - channel.w, 1.0), 0.0, 1.0);
+    float x = mix(at.x, stream, into);
+    x += (at.x / size.x - 0.5 + (seed.y - 0.5) * 0.5) * size.x * 0.62 * out_ * out_ * into;
+    if (channel.y <= 0.0) x += (fract(seed.y * 31.7) - 0.5) * size.x * 0.4 * drop * drop;
+    floorAt += 9.0 * sin(x * 0.011 + 1.3) + 6.0 * sin(x * 0.029);
+    y = mix(at.y, floorAt, drop * drop);
+    at = vec2(x, y);
+    // Pochi restano posati sulla polvere gialla, gli altri ci affondano.
+    float aside = abs(x / size.x - 0.5) * 2.0;
+    shown = 1.0 - step(0.2 * (1.0 - aside * aside), fract(seed.y * 53.9)) * smoothstep(0.9, 1.0, drop);
+  } else {
+    // Dove sotto c'è il modulo, la polvere vola via di lato e svanisce.
+    at += vec2(150.0 + 170.0 * seed.w, -50.0 + 90.0 * seed.y) * drop * drop;
+    shown = 1.0 - smoothstep(0.1, 0.75, drop);
+  }
+
+  // I testi restano sempre puliti: vicino a loro i granelli svaniscono.
+  for (int i = 0; i < ${ZONES}; i++) {
+    vec2 beyond = max(max(zones[i].xy - at, at - zones[i].zw), 0.0);
+    if (zones[i].z > 0.0) shown *= smoothstep(8.0, feather, length(beyond));
+  }
 
   gl_Position = vec4(at.x / size.x * 2.0 - 1.0, 1.0 - at.y / size.y * 2.0, 0.0, 1.0);
   gl_PointSize = grain * ratio * (0.65 + seed.y * 0.8);
@@ -53,12 +87,14 @@ const FRAGMENT = `
 precision mediump float;
 varying vec3 tint;
 varying float turn;
+varying float shown;
 
 void main() {
+  if (shown < 0.01) discard;
   vec2 at = gl_PointCoord * 2.0 - 1.0;
   float angle = atan(at.y, at.x) + turn;
   float edge = length(at) * (1.0 + 0.16 * sin(angle * 3.0) + 0.1 * sin(angle * 5.0));
-  float alpha = 1.0 - smoothstep(0.72, 1.0, edge);
+  float alpha = (1.0 - smoothstep(0.72, 1.0, edge)) * shown;
   float light = 1.0 - 0.16 * dot(at, vec2(0.6, 0.8));
   gl_FragColor = vec4(tint * light * alpha, alpha);
 }`;
@@ -66,6 +102,14 @@ void main() {
 /** Il rosa sta tra arancio e fucsia: mescolati direttamente, da lontano sembrerebbero rosso. */
 const BLEND = ["#f08a1c", "#ea6d10", "#e2528b", "#c4186c", "#761355"].map(rgb);
 const ACCENTS = ["#ffb52b", "#f0799b", "#8fa583"].map(rgb);
+
+/** Il riquadro stretto attorno a un testo, non quello di tutto il blocco che lo contiene. */
+function textBox(element: Element, box: DOMRect) {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const { left, top, right, bottom } = range.getBoundingClientRect();
+  return { left: left - box.left, top: top - box.top, right: right - box.left, bottom: bottom - box.top };
+}
 
 /** Disegna le parole esattamente dove il browser ha messo quelle vere, e ne legge i punti. */
 function lettersOf(title: HTMLElement, box: DOMRect, scale: number) {
@@ -130,6 +174,10 @@ export function SpiceTitle({ children, className }: { children: ReactNode; class
       fall: uniform("fall"),
       grain: uniform("grain"),
       trail: uniform("trail"),
+      zones: uniform("zones"),
+      channel: uniform("channel"),
+      ground: uniform("ground"),
+      feather: uniform("feather"),
     };
     const buffer = gl.createBuffer();
     const trail = new Float32Array(TRAIL * 3);
@@ -147,8 +195,37 @@ export function SpiceTitle({ children, className }: { children: ReactNode; class
       box = stage.getBoundingClientRect();
       width = box.width;
       const ratio = pixelRatio();
+
+      // Dove c'è il programma la tela continua oltre l'intestazione, fino alla sua polvere.
+      const sand = document.querySelector(".apertura + .programma .strato");
+      const ground = sand ? sand.getBoundingClientRect().top - box.top - 66 : 0;
+      const tall = sand ? ground + 90 : box.height;
+      surface.style.height = `${tall}px`;
       surface.width = Math.round(box.width * ratio);
-      surface.height = Math.round(box.height * ratio);
+      surface.height = Math.round(tall * ratio);
+
+      const texts = [...document.querySelectorAll("[data-libero]")].slice(0, ZONES).map((one) => textBox(one, box));
+      const zones = new Float32Array(ZONES * 4);
+
+      const [first, second] = texts;
+      const gap = sand && first && second ? second.left - first.right : 0;
+      // Sul telefono i testi occupano tutta la larghezza: la polvere sfuma prima e ricompare sotto.
+      const whole = Boolean(sand) && gap <= 170 && texts.length > 0;
+      if (whole) {
+        zones.set([-50, Math.min(...texts.map((one) => one.top)), box.width + 50, Math.max(...texts.map((one) => one.bottom)) - 10]);
+      } else {
+        texts.forEach((one, index) => zones.set([one.left, one.top, one.right, one.bottom], index * 4));
+      }
+
+      const channel =
+        gap > 170
+          ? [
+              (first.right + second.left) / 2,
+              Math.min(gap - 90, box.width * 0.3),
+              Math.min(first.top, second.top) - 30,
+              Math.max(first.bottom, second.bottom),
+            ]
+          : [0, 0, 0, 0];
 
       const scale = 2;
       const letters = lettersOf(heading, box, scale);
@@ -197,7 +274,11 @@ export function SpiceTitle({ children, className }: { children: ReactNode; class
 
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniform2f(uniforms.size, box.width, box.height);
+      gl.uniform2f(uniforms.size, box.width, tall);
+      gl.uniform4fv(uniforms.zones, zones);
+      gl.uniform4fv(uniforms.channel, channel);
+      gl.uniform1f(uniforms.ground, ground);
+      gl.uniform1f(uniforms.feather, whole ? 130 : 34);
       gl.uniform1f(uniforms.ratio, ratio);
       gl.uniform1f(uniforms.grain, grain);
     }
@@ -252,7 +333,7 @@ export function SpiceTitle({ children, className }: { children: ReactNode; class
       build();
       heading.setAttribute("data-spezie", "si");
       started = performance.now();
-      watcher.observe(stage);
+      watcher.observe(surface);
       stage.addEventListener("pointermove", blow, { passive: true });
       stage.addEventListener("pointerdown", blow, { passive: true });
       window.addEventListener("scroll", wake, { passive: true });

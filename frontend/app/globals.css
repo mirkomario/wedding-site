@@ -164,7 +164,6 @@ button:disabled {
   justify-content: space-between;
   gap: 2rem;
   min-height: 100svh;
-  overflow: hidden;
   padding: clamp(1.5rem, 5svh, 4rem) var(--margine) 2.5rem;
 }
 
@@ -232,8 +231,6 @@ button:disabled {
 .programma h2 {
   position: relative;
   z-index: 1;
-  max-width: 82rem;
-  margin: 0 auto;
 }
 
 .strato {
@@ -273,12 +270,18 @@ button:disabled {
 
 .strati[data-polvere] .strato-tela {
   position: absolute;
-  bottom: -2px;
+  /* Continua sotto lo strato seguente, che finché non si versa è più basso. */
+  bottom: -240px;
   left: 0;
   display: block;
   width: 100%;
-  height: calc(100% + 192px);
+  height: calc(100% + 430px);
   pointer-events: none;
+}
+
+.strati[data-polvere] .strato:last-child .strato-tela {
+  bottom: -2px;
+  height: calc(100% + 192px);
 }
 
 .strato-dentro {
@@ -288,9 +291,7 @@ button:disabled {
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: 0.25rem 3rem;
   align-items: start;
-  max-width: 82rem;
   min-height: min(26rem, 62svh);
-  margin: 0 auto;
   padding: 1rem var(--margine) 11rem;
 }
 
